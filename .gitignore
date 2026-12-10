@@ -1,0 +1,15 @@
+# build output
+/bitmap_utility
+*.o
+*.dSYM/
+
+# files produced by running the tool
+/output.bmp
+/examples/*_mirrored.bmp
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+__pycache__/
