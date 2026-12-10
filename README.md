@@ -71,7 +71,8 @@ odd heights, 1x1, palettes, a V5 header with trailing data, top-down),
 runs the binary on each one and checks that the rows are reversed byte for
 byte with everything else unchanged, and that mirroring twice gives back the
 original file. It also checks that compressed, truncated, non-BMP and missing
-inputs are rejected.
+inputs, as well as unsupported bit depths and oversized dimensions, are
+rejected.
 
 ```console
 $ make test

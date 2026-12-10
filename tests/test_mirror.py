@@ -135,6 +135,14 @@ def main(argv):
             "rejects non-BMP input": b"GIF89a" + b"\0" * 100,
             "rejects truncated pixel data": make_bmp(
                 10, 10, 24, lambda x, y: b"\0\0\0")[0][:200],
+            # header claims a 2**26 x 2**26 image in a 118-byte file
+            "rejects oversized dimensions": b"BM" + struct.pack(
+                "<IHHIIiiHHIIiiII", 118, 0, 0, 54, 40, 1 << 26, 1 << 26,
+                1, 32, 0, 0, 0, 0, 0, 0) + b"\0" * 64,
+            "rejects invalid bits per pixel": make_bmp(
+                4, 4, 24, lambda x, y: b"\0\0\0")[0][:28] + struct.pack(
+                "<H", 0x8000) + make_bmp(
+                4, 4, 24, lambda x, y: b"\0\0\0")[0][30:],
         }
         for name, data in bad.items():
             with open(src, "wb") as f:

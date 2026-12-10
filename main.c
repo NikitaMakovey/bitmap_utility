@@ -89,8 +89,12 @@ int main(int argc, char **argv) {
         err = "unsupported DIB header (OS/2 BITMAPCOREHEADER)";
     else if (bh.compression != BI_RGB && bh.compression != BI_BITFIELDS)
         err = "compressed BMPs (RLE/JPEG/PNG) are not supported";
-    else if (bh.width_px <= 0 || bh.height_px == 0 || bh.bits_per_pixel == 0)
+    else if (bh.width_px <= 0 || bh.height_px == 0)
         err = "invalid image dimensions";
+    else if (bh.bits_per_pixel != 1 && bh.bits_per_pixel != 4 &&
+             bh.bits_per_pixel != 8 && bh.bits_per_pixel != 16 &&
+             bh.bits_per_pixel != 24 && bh.bits_per_pixel != 32)
+        err = "unsupported bits per pixel";
     if (err) {
         free(buf);
         return die(err, in_path);
@@ -99,7 +103,9 @@ int main(int argc, char **argv) {
     /* Each row is padded to a multiple of 4 bytes. */
     uint64_t row_size = (((uint64_t)bh.width_px * bh.bits_per_pixel + 31) / 32) * 4;
     uint64_t rows = bh.height_px < 0 ? -(int64_t)bh.height_px : bh.height_px;
-    if ((uint64_t)bh.offset + row_size * rows > (uint64_t)file_len) {
+    /* Divide instead of multiplying so a hostile header cannot overflow. */
+    if (bh.offset > (uint64_t)file_len ||
+        rows > ((uint64_t)file_len - bh.offset) / row_size) {
         free(buf);
         return die("pixel data is truncated", in_path);
     }
